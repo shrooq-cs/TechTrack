@@ -1,0 +1,10 @@
+{% macro tag(d) %}<a class="tag" href="{{ url_for('device', ident=d.device_id if d.device_id is defined else d.id) }}"><bdi>{{ d.tag }}</bdi></a>{% endmacro %}
+{% macro badge(key, label) %}<span class="badge {{ key }}">{{ label }}</span>{% endmacro %}
+{% macro csrf_field(token) %}<input type="hidden" name="csrf" value="{{ token }}">{% endmacro %}
+{% macro input(name, label, value='', type='text', required=false) %}
+<label class="field"><span>{{ label }}{% if required %} <b class="req">*</b>{% endif %}</span>
+<input name="{{ name }}" type="{{ type }}" value="{{ value or '' }}" {{ 'required' if required }}></label>
+{% endmacro %}
+{% macro picks(free, t) %}<fieldset class="picks wide"><legend>{{ t('give_devices') }}</legend>
+{% if free %}<p class="muted">{{ t('give_hint') }}</p>{% for d in free %}<label><input type="checkbox" name="pick" value="{{ d.id }}"> <b class="tag"><bdi>{{ d.tag }}</bdi></b> <span><bdi>{{ d.name }}</bdi><small>{{ t(d.type) }}{% if d.location %}، {{ d.location }}{% endif %}</small></span></label>{% endfor %}
+{% else %}<p class="muted">{{ t('no_free') }}</p>{% endif %}</fieldset>{% endmacro %}

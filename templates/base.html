@@ -1,0 +1,32 @@
+{% import "_macros.html" as ui %}<!doctype html>
+<html lang="{{ lang }}" dir="{{ dir }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %} | TechTrack</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% if user %}
+<header class="top">
+  <a class="brand" href="{{ url_for('dashboard') }}" dir="ltr">TechTrack</a>
+  <a class="home" href="{{ url_for('welcome') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.500V20h-5.500v-5h-5v5H4z" fill="currentColor"/></svg>{{ t('home') }}</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">&#9776;{% if waiting %}<b class="count">{{ waiting }}</b>{% endif %}</button>
+  <nav id="nav">
+  {% for ep, key in [('dashboard','dashboard'),('devices','devices'),('employees','employees'),('movements','movements'),('alerts','alerts'),('maintenance','maintenance_page'),('warranty','warranty'),('reports','reports'),('data','data')] %}
+    <a href="{{ url_for(ep) }}" {% if request.endpoint == ep or (ep == 'devices' and (request.endpoint or '').startswith('device')) or (ep == 'employees' and request.endpoint == 'employee') or (ep == 'data' and request.endpoint in ('employee_new', 'employee_edit')) %}aria-current="page"{% endif %}>{{ t(key) }}{% if ep == 'alerts' and waiting %} <b class="count">{{ waiting }}</b>{% endif %}</a>
+  {% endfor %}
+    <span class="grow"></span>
+    <a href="{{ url_for('set_lang', code='en' if lang == 'ar' else 'ar') }}">{{ t('other_lang') }}</a>
+    <form method="post" action="{{ url_for('logout') }}">{{ ui.csrf_field(csrf) }}<button class="link">{{ t('logout') }}</button></form>
+  </nav>
+</header>
+{% endif %}
+<main class="{% block main_class %}{% endblock %}">
+  {% for kind, message in get_flashed_messages(with_categories=true) %}<p class="flash {{ kind }}" role="status">{{ message }}</p>{% endfor %}
+  {% block body %}{% endblock %}
+</main>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% if user %}<script src="{{ url_for('static', filename='assistant.js') }}"></script>
+<script src="{{ url_for('static', filename='assistant-start.js') }}" data-lang="{{ lang }}" data-csrf="{{ csrf }}" data-face="{{ url_for('static', filename='img/bot.webp') }}" data-info="{{ url_for('assistant_data') }}" data-ask="{{ url_for('assistant_ask') }}" data-smart="{{ '1' if ai_ready else '' }}"></script>{% endif %}
+</body></html>

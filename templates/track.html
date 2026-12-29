@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% import "_macros.html" as ui %}
+{% block title %}{{ t('track') }}{% endblock %}{% block body_class %}sunny{% endblock %}{% block main_class %}center{% endblock %}
+{% macro result(a) %}{% set step = 'rejected' if a.status == 'rejected' else 'new' if a.status == 'new' else 'fixed' if a.repair == 'done' else 'accepted' %}
+  <article class="result {{ step }}"><strong>{{ t('s_' ~ step) }}</strong> <span><bdi>{{ a.tag }}</bdi>: <bdi>{{ a.issue }}</bdi></span>
+  <p>{{ t('m_' ~ (a.repair or 'open' if step == 'accepted' else step)) }}</p>
+  {% if step == 'rejected' and a.reason %}<p>{{ t('reason') }}: <b><bdi>{{ reason_text(a.reason) }}</bdi></b></p>{% endif %}
+  {% if step == 'fixed' and a.resolution %}<p>{{ t('resolution') }}: <b><bdi>{{ a.resolution }}</bdi></b></p>{% endif %}
+  <small>{{ t('sent_at') }}: <bdi>{{ a.sent_at }}</bdi> &nbsp; <bdi>{{ a.code }}</bdi></small></article>{% endmacro %}
+{% block body %}
+<div class="card auth">
+  <h1>{{ t('track') }}</h1>
+  {% if found %}<h2>{{ t('found_alerts') }}</h2>{% for a in found %}{{ result(a) }}{% endfor %}{% endif %}
+  {% if mine %}<h2>{{ t('my_alerts') }}</h2>{% for a in mine %}{{ result(a) }}{% endfor %}{% elif not found %}<p>{{ t('track_hint') }}</p>{% endif %}
+  <details {{ 'open' if not mine }}><summary>{{ t('search_alert') }}</summary><form method="post" class="stack">{{ ui.csrf_field(csrf) }}
+    <label class="field"><span>{{ t('reporter') }}</span><input name="reporter" maxlength="80" autocomplete="name" required></label>
+    <label class="field"><span>{{ t('alert_tag') }}</span><input name="tag" maxlength="40" required></label>
+    <button class="btn">{{ t('track_find') }}</button></form></details>
+  <details><summary>{{ t('have_code') }}</summary><form method="post" class="stack">{{ ui.csrf_field(csrf) }}
+    <label class="field"><span>{{ t('code') }}</span><input name="code" dir="ltr" placeholder="B-XXXXXX" maxlength="12" autocapitalize="characters" autocomplete="off" required></label>
+    <button class="btn">{{ t('track_find') }}</button></form></details>
+  {% if mine %}<form method="post" action="{{ url_for('track_forget') }}">{{ ui.csrf_field(csrf) }}<button class="plain">{{ t('forget') }}</button></form>{% endif %}
+  <p><a href="{{ url_for('welcome') }}">{{ t('home') }}</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% import "_macros.html" as ui %}
+{% block title %}{{ t('send_alert') }}{% endblock %}{% block body_class %}sunny{% endblock %}{% block main_class %}center{% endblock %}
+{% block body %}
+<div class="card auth">
+  {% if code %}<h1>{{ t('alert_sent') }}</h1><p>{{ t('code') }}</p><p class="code"><bdi id="code">{{ code }}</bdi></p>
+  <button class="btn ghost" type="button" data-copy="code" data-done="{{ t('copied') }}">{{ t('copy') }}</button><p>{{ t('code_keep') }}</p>
+  {% else %}<h1>{{ t('send_alert') }}</h1><p>{{ t('alert_hint') }}</p>
+  <form method="post" class="stack">{{ ui.csrf_field(csrf) }}
+    <label class="field"><span>{{ t('reporter') }}</span><input name="reporter" value="{{ a.reporter }}" maxlength="80" autocomplete="name" required></label>
+    <label class="field"><span>{{ t('alert_tag') }}</span><input name="tag" value="{{ a.tag }}" maxlength="40" required><small>{{ t('alert_tag_hint') }}</small></label>
+    <label class="field"><span>{{ t('alert_issue') }}</span><textarea name="issue" rows="3" maxlength="500" required>{{ a.issue }}</textarea></label>
+    <button class="btn">{{ t('alert_send') }}</button>
+  </form>{% endif %}
+  <p><a href="{{ url_for('welcome') }}">{{ t('home') }}</a> &nbsp; <a href="{{ url_for('track') }}">{{ t('track') }}</a></p>
+</div>
+{% endblock %}

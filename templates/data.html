@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% import "_macros.html" as ui %}
+{% block title %}{{ t('data') }}{% endblock %}
+{% block body %}
+<h1>{{ t('data') }}</h1>
+<nav class="pills"><a href="{{ url_for('data') }}" {{ 'aria-current=true' if tab == 'employees' }}>{{ t('employees') }} <b>{{ people | length }}</b></a><a href="{{ url_for('data', tab='devices') }}" {{ 'aria-current=true' if tab == 'devices' }}>{{ t('devices') }} <b>{{ devices | length }}</b></a></nav>
+{% if tab == 'employees' %}<div class="filters"><a class="btn" href="{{ url_for('employee_new') }}">{{ t('add_employee') }}</a><input type="search" data-find placeholder="{{ t('find_employee') }}" aria-label="{{ t('find_employee') }}"></div>
+{% for e in people %}<article class="card person" data-item><div class="main"><b>{{ e.name }}</b><small>{{ e.department }}</small></div><span>{{ t('held') }}: <b>{{ e.held }}</b></span>
+<div class="actions"><a class="btn ghost" href="{{ url_for('employee_edit', ident=e.id) }}">{{ t('edit') }}</a><form method="post" action="{{ url_for('employee_delete', ident=e.id) }}" data-confirm="{{ fmt('emp_confirm', name=e.name, n=e.held) }}">{{ ui.csrf_field(csrf) }}<button class="btn danger">{{ t('delete') }}</button></form></div></article>{% else %}<p class="muted">{{ t('no_employees') }}</p>{% endfor %}
+{% else %}<div class="filters"><a class="btn" href="{{ url_for('device_new') }}">{{ t('add_device') }}</a><input type="search" data-find placeholder="{{ t('find_device') }}" aria-label="{{ t('find_device') }}"></div>
+{% for d in devices %}<article class="card person" data-item>{{ ui.tag(d) }}<div class="main"><b dir="auto">{{ d.name }}</b><small>{{ t(d.type) }}</small></div>{{ ui.badge(d.status, t(d.status)) }}
+<div class="actions"><a class="btn ghost" href="{{ url_for('device_edit', ident=d.id) }}">{{ t('edit') }}</a><form method="post" action="{{ url_for('device_delete', ident=d.id) }}" data-confirm="{{ t('confirm_delete') }}">{{ ui.csrf_field(csrf) }}<input type="hidden" name="back" value="1"><button class="btn danger">{{ t('delete') }}</button></form></div></article>{% else %}<p class="muted">{{ t('no_devices') }}</p>{% endfor %}{% endif %}
+<section class="card"><h2>{{ t('in_store') }}</h2><dl>{% for name, key in [('devices','devices'),('employees','employees'),('movements','movements'),('maintenance','maintenance_page'),('alerts','alerts')] %}<div><dt>{{ t(key) }}</dt><dd><b>{{ stored[name] }}</b></dd></div>{% endfor %}</dl></section>
+{% if stored.values() | sum %}<section class="card"><h2>{{ t('wipe') }}</h2><p>{{ t('wipe_hint') }}</p>
+<form method="post" action="{{ url_for('data_wipe') }}" data-confirm="{{ t('wipe_hint') }}">{{ ui.csrf_field(csrf) }}<button class="btn danger">{{ t('wipe') }}</button></form></section>
+{% else %}<section class="card"><h2>{{ t('empty_app') }}</h2><p>{{ t('empty_hint') }}</p><div class="actions"><a class="btn" href="{{ url_for('device_new') }}">{{ t('add_device') }}</a>
+<form method="post" action="{{ url_for('data_demo') }}">{{ ui.csrf_field(csrf) }}<button class="btn ghost">{{ t('load_demo') }}</button></form></div></section>{% endif %}
+{% endblock %}

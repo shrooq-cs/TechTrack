@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% import "_macros.html" as ui %}
+{% block title %}{{ t('edit_device' if editing else 'add_device') }}{% endblock %}
+{% block body %}
+<h1>{{ t('edit_device' if editing else 'add_device') }}</h1>
+<form method="post" class="card grid">{{ ui.csrf_field(csrf) }}
+{{ ui.input('tag', t('tag'), d.tag, required=true) }}{{ ui.input('name', t('device_name'), d.name, required=true) }}
+<label class="field"><span>{{ t('type') }}</span><select name="type">{% for s in TYPES %}<option value="{{ s }}" {{ 'selected' if s == d.type }}>{{ t(s) }}</option>{% endfor %}</select></label>
+{{ ui.input('serial', t('serial'), d.serial) }}{{ ui.input('location', t('location'), d.location) }}
+{{ ui.input('purchase_date', t('purchase_date'), d.purchase_date, 'date') }}{{ ui.input('warranty_end', t('warranty_end'), d.warranty_end, 'date') }}
+<label class="field wide"><span>{{ t('notes') }}</span><textarea name="notes" rows="3">{{ d.notes or '' }}</textarea></label>
+<div class="actions wide"><button class="btn">{{ t('save') }}</button><a class="btn ghost" href="{{ url_for('device', ident=editing.id) if editing else url_for('devices') }}">{{ t('cancel') }}</a></div></form>
+{% endblock %}

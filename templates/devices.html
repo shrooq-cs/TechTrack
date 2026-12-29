@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% import "_macros.html" as ui %}
+{% block title %}{{ t('devices') }}{% endblock %}
+{% block body %}
+<div class="head"><h1>{{ t('devices') }}</h1><a class="btn" href="{{ url_for('device_new') }}">{{ t('add_device') }}</a></div>
+<nav class="pills"><a href="{{ url_for('devices', q=q or None, type=kind or None) }}" {{ 'aria-current=true' if not status }}>{{ t('all') }} <b>{{ counts.values() | sum }}</b></a>{% for s in STATUSES %}<a class="{{ s }}" href="{{ url_for('devices', status=s, q=q or None, type=kind or None) }}" {{ 'aria-current=true' if s == status }}>{{ t(s) }} <b>{{ counts.get(s, 0) }}</b></a>{% endfor %}</nav>
+<form class="filters"><input type="search" name="q" value="{{ q }}" placeholder="{{ t('search_devices') }}" aria-label="{{ t('search_devices') }}">
+<input type="hidden" name="status" value="{{ status }}">
+<select name="type" aria-label="{{ t('type') }}" data-autosubmit><option value="">{{ t('type') }}: {{ t('all') }}</option>{% for s in TYPES %}<option value="{{ s }}" {{ 'selected' if s == kind }}>{{ t(s) }}</option>{% endfor %}</select>
+<button class="btn ghost">{{ t('filter') }}</button></form>
+<div class="card table"><table><thead><tr><th>{{ t('tag') }}</th><th>{{ t('status') }}</th><th>{{ t('device') }}</th><th>{{ t('holder') }}</th><th>{{ t('location') }}</th><th>{{ t('warranty') }}</th></tr></thead><tbody>
+{% for d in devices %}{% set w = warranty_state(d.warranty_end) %}<tr><td>{{ ui.tag(d) }}</td><td>{{ ui.badge(d.status, t(d.status)) }}</td><td><bdi>{{ d.name }}</bdi><small>{{ t(d.type) }}</small></td><td>{{ d.holder or '' }}</td><td>{{ d.location }}</td><td>{{ ui.badge('w-' ~ w, t('w_' ~ w)) }}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">{{ t('no_devices') }}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

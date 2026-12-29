@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% import "_macros.html" as ui %}
+{% block title %}{{ t('warranty') }}{% endblock %}
+{% block body %}
+<h1>{{ t('warranty') }}</h1><p class="hint">{{ t('warranty_hint') }}</p><div class="card table"><table><thead><tr><th>{{ t('tag') }}</th><th>{{ t('status') }}</th><th>{{ t('warranty_end') }}</th><th>{{ t('device') }}</th></tr></thead><tbody>
+{% for d in devices %}{% set w = warranty_state(d.warranty_end) %}<tr><td>{{ ui.tag(d) }}</td><td>{{ ui.badge('w-' ~ w, t('w_' ~ w)) }}</td><td>{{ d.warranty_end }}</td><td><bdi>{{ d.name }}</bdi></td></tr>{% else %}<tr><td colspan="4" class="muted">{{ t('no_data') }}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

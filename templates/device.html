@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% import "_macros.html" as ui %}
+{% block title %}{{ d.tag }}{% endblock %}
+{% block body %}
+<div class="head"><div><span class="tag large"><bdi>{{ d.tag }}</bdi></span><h1 dir="auto">{{ d.name }}</h1>{{ ui.badge(d.status, t(d.status)) }}</div>
+<div class="actions"><a class="btn ghost" href="{{ url_for('device_edit', ident=d.id) }}">{{ t('edit') }}</a>
+{% if d.status != 'retired' %}<a class="btn ghost" href="{{ url_for('maintenance', device=d.id) }}">{{ t('report_fault') }}</a>{% endif %}</div></div>
+<div class="two">
+<section class="card"><dl>
+{% for key, value in [('type', t(d.type)), ('serial', d.serial), ('location', d.location), ('purchase_date', d.purchase_date), ('notes', d.notes)] if value %}<div><dt>{{ t(key) }}</dt><dd><bdi>{{ value }}</bdi></dd></div>{% endfor %}
+{% set w = warranty_state(d.warranty_end) %}<div><dt>{{ t('warranty_end') }}</dt><dd>{{ d.warranty_end }} {{ ui.badge('w-' ~ w, t('w_' ~ w)) }}</dd></div></dl></section>
+<section class="card">
+{% if d.holder %}<h2>{{ t('holder') }}</h2><p class="holder">{{ d.holder }}</p><form method="post" action="{{ url_for('device_return', ident=d.id) }}">{{ ui.csrf_field(csrf) }}<button class="btn">{{ t('return') }}</button></form>
+{% elif d.status == 'available' %}<h2>{{ t('assign') }}</h2><form method="post" class="stack" action="{{ url_for('device_assign', ident=d.id) }}">{{ ui.csrf_field(csrf) }}
+<label class="field"><span>{{ t('employee') }}</span><select name="employee_id" required><option value="">{{ t('choose_employee') }}</option>{% for e in employees %}<option value="{{ e.id }}">{{ e.name }}{% if e.department %} ({{ e.department }}){% endif %}</option>{% endfor %}</select></label>
+{{ ui.input('note', t('note')) }}<button class="btn">{{ t('assign') }}</button></form>
+{% else %}<h2>{{ t('status') }}</h2><p>{{ t(d.status) }}</p>{% endif %}</section></div>
+<section class="card table"><h2>{{ t('movements') }}</h2><table><thead><tr><th>{{ t('employee') }}</th><th>{{ t('assigned_at') }}</th><th>{{ t('returned_at') }}</th><th>{{ t('note') }}</th></tr></thead><tbody>
+{% for v in moves %}<tr><td>{{ v.employee }}</td><td>{{ v.assigned_at }}</td><td>{{ v.returned_at or t('still_with') }}</td><td>{{ v.note }}</td></tr>{% else %}<tr><td colspan="4" class="muted">{{ t('no_moves') }}</td></tr>{% endfor %}</tbody></table></section>
+<section class="card table"><h2>{{ t('maintenance_page') }}</h2><table><thead><tr><th>{{ t('issue') }}</th><th>{{ t('status') }}</th><th>{{ t('opened_at') }}</th><th>{{ t('closed_at') }}</th><th>{{ t('resolution') }}</th></tr></thead><tbody>
+{% for m in tickets %}<tr><td>{{ m.issue }}</td><td>{{ ui.badge(m.status, t(m.status)) }}</td><td>{{ m.opened_at }}</td><td>{{ m.closed_at or '' }}</td><td>{{ m.resolution }}</td></tr>{% else %}<tr><td colspan="5" class="muted">{{ t('no_tickets') }}</td></tr>{% endfor %}</tbody></table></section>
+<div class="actions"><form method="post" action="{{ url_for('device_retire', ident=d.id) }}">{{ ui.csrf_field(csrf) }}<button class="btn ghost">{{ t('unretire' if d.retired else 'retire') }}</button></form>
+<form method="post" action="{{ url_for('device_delete', ident=d.id) }}" data-confirm="{{ t('confirm_delete') }}">{{ ui.csrf_field(csrf) }}<button class="btn danger">{{ t('delete') }}</button></form></div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% import "_macros.html" as ui %}
+{% block title %}{{ t('maintenance_page') }}{% endblock %}
+{% block body %}
+<h1>{{ t('maintenance_page') }}</h1>
+<details class="fold" {{ 'open' if chosen }}><summary class="btn">{{ t('report_fault') }}</summary><form method="post" action="{{ url_for('ticket_new') }}" class="card grid three">{{ ui.csrf_field(csrf) }}
+<label class="field"><span>{{ t('device') }}</span><select name="device_id" required><option value="">{{ t('choose_device') }}</option>{% for d in devices %}<option value="{{ d.id }}" {{ 'selected' if d.id == chosen }}>{{ d.tag }} {{ d.name }}</option>{% endfor %}</select></label>
+{{ ui.input('issue', t('issue'), required=true) }}
+<label class="field"><span>{{ t('priority') }}</span><select name="priority">{% for p in PRIORITIES %}<option value="{{ p }}" {{ 'selected' if p == 'medium' }}>{{ t(p) }}</option>{% endfor %}</select></label>
+<div class="wide"><button class="btn">{{ t('save') }}</button></div></form></details>
+{% for m in tickets %}<article class="card ticket {{ 'closed' if m.status == 'done' }}">
+<div class="head">{{ ui.tag(m) }}<span class="main"><b dir="auto">{{ m.issue }}</b><small dir="auto">{{ m.device }}</small></span>{{ ui.badge(m.priority, t(m.priority)) }}{{ ui.badge(m.status, t(m.status)) }}</div>
+<p class="muted">{{ t('opened_at') }}: <bdi>{{ m.opened_at }}</bdi>{% if m.closed_at %} &nbsp; {{ t('closed_at') }}: <bdi>{{ m.closed_at }}</bdi>{% endif %}</p>
+{% if m.resolution %}<p>{{ t('resolution') }}: {{ m.resolution }}</p>{% endif %}
+{% if m.status != 'done' %}<form method="post" class="filters" action="{{ url_for('ticket_update', ident=m.id) }}">{{ ui.csrf_field(csrf) }}
+<input name="resolution" placeholder="{{ t('resolution') }}" aria-label="{{ t('resolution') }}">{% if m.status == 'open' %}<button class="btn ghost" name="status" value="in_progress">{{ t('start_repair') }}</button>{% endif %}<button class="btn" name="status" value="done">{{ t('finish_repair') }}</button></form>{% endif %}
+</article>{% else %}<p class="muted">{{ t('no_tickets') }}</p>{% endfor %}
+{% endblock %}

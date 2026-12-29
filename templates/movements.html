@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% import "_macros.html" as ui %}
+{% block title %}{{ t('movements') }}{% endblock %}
+{% block body %}
+<div class="head"><h1>{{ t('movements') }}</h1></div>
+<div class="card table"><table><thead><tr><th>{{ t('tag') }}</th><th>{{ t('device') }}</th><th>{{ t('employee') }}</th><th>{{ t('assigned_at') }}</th><th>{{ t('returned_at') }}</th></tr></thead><tbody>
+{% for v in moves %}<tr><td>{{ ui.tag(v) }}</td><td><bdi>{{ v.device }}</bdi></td><td>{{ v.employee }}</td><td>{{ v.assigned_at }}</td><td>{% if v.returned_at %}{{ v.returned_at }}{% else %}{{ ui.badge('assigned', t('still_with')) }}{% endif %}</td></tr>{% else %}<tr><td colspan="5" class="muted">{{ t('no_moves') }}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

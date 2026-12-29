@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% import "_macros.html" as ui %}
+{% block title %}{{ t('alerts') }}{% endblock %}
+{% block body %}
+<h1>{{ t('alerts') }}</h1>
+{% for a in alerts %}<article class="card ticket {{ 'closed' if a.status != 'new' }}">
+<div class="head">{% if a.device_id %}{{ ui.tag(a) }}{% else %}<span class="tag"><bdi>{{ a.tag }}</bdi></span>{% endif %}<span class="main"><b dir="auto">{{ a.issue }}</b><small dir="auto">{{ a.device or '' }}</small></span>{{ ui.badge(a.status, t(a.status)) }}</div>
+<p class="muted">{{ t('from_who') }}: <bdi>{{ a.reporter }}</bdi> &nbsp; {{ t('sent_at') }}: <bdi>{{ a.sent_at }}</bdi>{% if a.code %} &nbsp; {{ t('code') }}: <bdi>{{ a.code }}</bdi>{% endif %}</p>
+{% if a.reason %}<p>{{ t('reason') }}: <bdi>{{ reason_text(a.reason) }}</bdi></p>{% endif %}
+{% if a.status == 'new' %}{% if not a.device_id %}<p>{{ t('unknown_tag') }}</p>{% endif %}
+<div class="filters"><form method="post" class="filters" action="{{ url_for('alert_accept', ident=a.id) }}">{{ ui.csrf_field(csrf) }}
+{% if a.device_id %}<input type="hidden" name="device_id" value="{{ a.device_id }}">{% else %}<select name="device_id" aria-label="{{ t('choose_device') }}" required><option value="">{{ t('choose_device') }}</option>{% for d in devices %}<option value="{{ d.id }}">{{ d.tag }} {{ d.name }}</option>{% endfor %}</select>{% endif %}
+<select name="priority" aria-label="{{ t('priority') }}">{% for p in PRIORITIES %}<option value="{{ p }}" {{ 'selected' if p == 'medium' }}>{{ t('priority') }}: {{ t(p) }}</option>{% endfor %}</select>
+<button class="btn">{{ t('accept') }}</button></form>
+</div>
+<details class="reject"><summary class="btn danger">{{ t('reject') }}</summary><form method="post" class="filters" action="{{ url_for('alert_reject', ident=a.id) }}">{{ ui.csrf_field(csrf) }}
+<select name="reason" aria-label="{{ t('reason') }}"><option value="">{{ t('reason_pick') }}</option>{% for r in REASONS %}<option value="{{ r }}">{{ t(r) }}</option>{% endfor %}</select>
+<input name="own" maxlength="300" placeholder="{{ t('reason_own') }}" aria-label="{{ t('reason_own') }}"><button class="btn danger">{{ t('reject_confirm') }}</button></form></details>{% endif %}
+</article>{% else %}<p class="muted">{{ t('no_alerts') }}</p>{% endfor %}
+{% endblock %}

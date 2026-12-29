@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% import "_macros.html" as ui %}
+{% block title %}{{ t('dashboard') }}{% endblock %}
+{% block body %}
+<div class="head"><h1>{{ t('dashboard') }}</h1><a class="btn" href="{{ url_for('device_new') }}">{{ t('add_device') }}</a></div>
+{% if waiting %}<a class="flash bad banner" href="{{ url_for('alerts') }}">{{ t('new_alerts') }}: {{ waiting }}</a>{% endif %}
+<p class="total"><strong>{{ total }}</strong> {{ t('total_devices') }}</p>
+<div class="tiles">{% for s in STATUSES %}<a class="{{ s }}" href="{{ url_for('devices', status=s) }}"><strong>{{ counts[s] }}</strong>{{ t(s) }}</a>{% endfor %}</div>
+<div class="two">
+<section class="card"><div class="head"><h2>{{ t('open_faults') }}</h2><a href="{{ url_for('maintenance') }}">{{ t('view_all') }}</a></div>
+<ul class="list">{% for m in tickets %}<li>{{ ui.tag(m) }}<span class="main"><b dir="auto">{{ m.issue }}</b><small dir="auto">{{ m.device }}</small></span>{{ ui.badge(m.priority, t(m.priority)) }}</li>{% else %}<li class="muted">{{ t('no_tickets') }}</li>{% endfor %}</ul></section>
+<section class="card"><div class="head"><h2>{{ t('warranty_soon') }}</h2><a href="{{ url_for('warranty') }}">{{ t('view_all') }}</a></div>
+<ul class="list">{% for d in warranties %}<li>{{ ui.tag(d) }}<span class="main"><b dir="auto">{{ d.name }}</b><small dir="auto">{{ d.location }}</small></span><time>{{ d.warranty_end }}</time></li>{% else %}<li class="muted">{{ t('no_warranty') }}</li>{% endfor %}</ul></section>
+</div>
+<section class="card"><div class="head"><h2>{{ t('recent_moves') }}</h2><a href="{{ url_for('movements') }}">{{ t('view_all') }}</a></div>
+<ul class="list">{% for v in moves %}<li>{{ ui.tag(v) }}<span class="main"><span><b><bdi>{{ v.employee }}</bdi></b> {{ t('gave_back') if v.returned_at else t('took') }} <bdi>{{ v.device }}</bdi></span></span><time>{{ v.returned_at or v.assigned_at }}</time></li>{% else %}<li class="muted">{{ t('no_moves') }}</li>{% endfor %}</ul></section>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% import "_macros.html" as ui %}
+{% block title %}{{ t('edit_employee' if editing else 'add_employee') }}{% endblock %}
+{% block body %}
+<h1>{{ t('edit_employee' if editing else 'add_employee') }}</h1>
+<form method="post" class="card grid">{{ ui.csrf_field(csrf) }}
+{{ ui.input('name', t('name'), e.name, required=true) }}{{ ui.input('department', t('department'), e.department) }}{{ ui.input('email', t('email'), e.email, 'email') }}{{ ui.input('phone', t('phone_no'), e.phone, 'tel') }}
+{% if not editing %}{{ ui.picks(free, t) }}{% endif %}
+<div class="actions wide"><button class="btn">{{ t('save') }}</button><a class="btn ghost" href="{{ url_for('data') }}">{{ t('cancel') }}</a></div></form>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% import "_macros.html" as ui %}
+{% block title %}{{ e.name }}{% endblock %}
+{% block body %}
+<div class="head"><div><h1>{{ e.name }}</h1><span class="muted">{{ e.department }}</span></div><a class="btn ghost" href="{{ url_for('employees') }}">{{ t('employees') }}</a></div>
+<div class="two"><section class="card"><h2>{{ t('held') }}</h2><ul class="list">{% for d in held %}<li>{{ ui.tag(d) }}<span class="main"><bdi>{{ d.name }}</bdi></span><form method="post" action="{{ url_for('device_return', ident=d.id) }}">{{ ui.csrf_field(csrf) }}<input type="hidden" name="back" value="{{ e.id }}"><button class="btn ghost small">{{ t('return') }}</button></form></li>{% else %}<li class="muted">{{ t('holds_none') }}</li>{% endfor %}</ul></section>
+<form method="post" class="card stack">{{ ui.csrf_field(csrf) }}{{ ui.picks(free, t) }}{% if free %}<button class="btn">{{ t('give_devices') }}</button>{% endif %}</form></div>
+{% endblock %}

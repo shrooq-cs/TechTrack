@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% import "_macros.html" as ui %}
+{% block title %}{{ t('reports') }}{% endblock %}
+{% block body %}
+<h1>{{ t('reports') }}</h1>
+<section class="card"><p>{{ t('excel_hint') }}</p><a class="btn" href="{{ url_for('excel_report') }}">{{ t('excel') }}</a></section>
+<section class="card table"><h2>{{ t('by_type') }}</h2><table><thead><tr><th>{{ t('type') }}</th><th>{{ t('total') }}</th>{% for s in STATUSES %}<th>{{ t(s) }}</th>{% endfor %}</tr></thead><tbody>{% for r in by_type %}<tr><td>{{ t(r.type) }}</td><td><b>{{ r.total }}</b></td>{% for s in STATUSES %}<td>{{ r[s] }}</td>{% endfor %}</tr>{% else %}<tr><td colspan="6" class="muted">{{ t('no_data') }}</td></tr>{% endfor %}</tbody></table></section>
+<div class="two"><section class="card table"><h2>{{ t('by_dept') }}</h2><table><tbody>{% for r in by_dept %}<tr><td>{{ r.department or t('other') }}</td><td><b>{{ r.n }}</b></td></tr>{% else %}<tr><td class="muted">{{ t('no_data') }}</td></tr>{% endfor %}</tbody></table></section>
+<section class="card table"><h2>{{ t('most_faults') }}</h2><table><tbody>{% for r in faulty %}<tr><td>{{ ui.tag(r) }}</td><td><bdi>{{ r.name }}</bdi></td><td><b>{{ r.n }}</b></td></tr>{% else %}<tr><td class="muted">{{ t('no_data') }}</td></tr>{% endfor %}</tbody></table></section></div>
+{% endblock %}

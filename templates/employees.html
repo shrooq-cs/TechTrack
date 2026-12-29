@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% import "_macros.html" as ui %}
+{% block title %}{{ t('employees') }}{% endblock %}
+{% block body %}
+<div class="head"><h1>{{ t('employees') }}</h1><a class="btn ghost" href="{{ url_for('data') }}">{{ t('to_database') }}</a></div>
+{% if people %}<div class="filters"><input type="search" data-find placeholder="{{ t('find_employee') }}" aria-label="{{ t('find_employee') }}"></div>{% endif %}
+{% for e, held in people %}<article class="card person" data-item><div class="main"><a href="{{ url_for('employee', ident=e.id) }}"><b>{{ e.name }}</b></a><small>{{ e.department }}</small></div>
+<div class="tags">{% for d in held %}{{ ui.tag(d) }}{% else %}<span class="muted">{{ t('holds_none') }}</span>{% endfor %}</div><a class="btn ghost" href="{{ url_for('employee', ident=e.id) }}">{{ t('give_devices') }}</a></article>
+{% else %}<p class="muted">{{ t('no_employees') }}</p>{% endfor %}
+{% endblock %}
