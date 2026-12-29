@@ -2,6 +2,8 @@
 
 IT asset management system
 
+[Try the live demo](https://shrooq-cs.github.io/TechTrack/)
+
 [النسخة العربية](README.md)
 
 ## 1. Overview

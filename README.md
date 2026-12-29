@@ -4,6 +4,8 @@
 
 نظام إدارة الأجهزة التقنية
 
+[تجربة النظام مباشرة](https://shrooq-cs.github.io/TechTrack/)
+
 [English version](README.en.md)
 
 ## 1. نبذة عن المشروع
